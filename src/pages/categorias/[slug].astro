@@ -6,6 +6,7 @@ import Icon from '@/components/Icon.astro';
 import { getCategories, getCategory, getCategoryCounts, getProductsByCategory } from '@/lib/catalog';
 import { getCategorySeo } from '@/lib/seo';
 import { fandomForCategory } from '@/data/fandoms';
+import { RELIGIOSOS } from '@/data/religiosos';
 
 export async function getStaticPaths() {
   const categories = await getCategories();
@@ -21,6 +22,8 @@ const others = categories.filter((c) => c.slug !== category.slug);
 const seo = await getCategorySeo(category.id);
 // Si la categoría tiene landing propia, la landing es la página que posiciona.
 const fandom = fandomForCategory(category.slug);
+const religiosos = category.slug === RELIGIOSOS.category;
+const landingPath = fandom?.path ?? (religiosos ? RELIGIOSOS.path : undefined);
 ---
 
 <BaseLayout
@@ -28,7 +31,7 @@ const fandom = fandomForCategory(category.slug);
   description={seo?.description ?? category.description}
   image={seo?.ogImage}
   suffix={!seo?.title}
-  canonicalUrl={fandom ? fandom.path + '/' : undefined}
+  canonicalUrl={landingPath ? landingPath + '/' : undefined}
 >
   <PageHero
     eyebrow={`${products.length} ${products.length === 1 ? 'producto' : 'productos'}`}
@@ -50,6 +53,13 @@ const fandom = fandomForCategory(category.slug);
 
   <section class="section-sm">
     <div class="container">
+      {
+        religiosos && (
+          <a href={RELIGIOSOS.path} class="fandom-link">
+            Ver la página de artículos religiosos y recuerdos personalizados <Icon name="arrow-right" size={16} />
+          </a>
+        )
+      }
       {
         fandom && (
           <a href={fandom.path} class="fandom-link">

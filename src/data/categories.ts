@@ -92,6 +92,15 @@ export const categories: Category[] = [
     image: '/img/categorias/halloween.webp',
   },
   {
+    id: 13,
+    slug: 'articulos-religiosos',
+    name: 'Artículos religiosos',
+    description: 'Imágenes de vírgenes y santos, cruces, símbolos de distintas religiones y recuerdos de bautizo, Primera Comunión y matrimonio impresos en 3D.',
+    accent: '#B8862B',
+    icon: 'heart',
+    image: '/img/categorias/articulos-religiosos-v2.webp',
+  },
+  {
     id: 6,
     slug: 'personalizados',
     name: 'Personalizados',

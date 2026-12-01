@@ -25,6 +25,7 @@ const headlines: Record<string, string> = {
   dibujos: 'De un dibujo a una pieza 3D',
   decoracion: 'Diseño impreso para tu espacio',
   personalizados: '¿Lo imaginas? Lo imprimimos',
+  'articulos-religiosos': 'Imágenes y recuerdos para tu fe',
 };
 
 /** Fondos fotográficos por categoría (1920×1080 WebP en public/slider/). */
@@ -35,10 +36,11 @@ const backgrounds: Record<string, string> = {
   dibujos: '/slider/dibujos.webp',
   decoracion: '/slider/decoracion.webp',
   personalizados: '/slider/personalizados.webp',
+  'articulos-religiosos': '/img/landings/articulos-religiosos-cruz.webp',
 };
 const fallbackBg = '/slider/personalizados.webp';
 /** Slides con fondo claro: usan textos oscuros y degradado blanco en vez de la sombra oscura. */
-const lightSlides = new Set(['llaveros']);
+const lightSlides = new Set(['llaveros', 'articulos-religiosos']);
 ---
 
 <section class="hero" id="hero" aria-roledescription="carrusel" aria-label="Categorías destacadas">
@@ -69,7 +71,7 @@ const lightSlides = new Set(['llaveros']);
           <div class="container slide-inner">
             <div class="slide-copy">
               <span class="slide-kicker">
-                <Icon name={s.icon} size={16} /> {s.name} · {s.count} productos
+                <Icon name={s.icon} size={16} /> {s.name}{s.count > 0 && ` · ${s.count} ${s.count === 1 ? 'producto' : 'productos'}`}
               </span>
               <h2 class="slide-title">{headlines[s.slug] ?? s.name}</h2>
               <p class="slide-desc">{s.description}</p>
@@ -77,9 +79,11 @@ const lightSlides = new Set(['llaveros']);
                 <a href={`/categorias/${s.slug}`} class="btn btn-primary btn-lg">
                   Ver {s.name.toLowerCase()} <Icon name="arrow-right" />
                 </a>
-                <span class="slide-from">
-                  desde <b>{formatCLP(s.from)}</b>
-                </span>
+                {s.from > 0 && (
+                  <span class="slide-from">
+                    desde <b>{formatCLP(s.from)}</b>
+                  </span>
+                )}
               </div>
             </div>
           </div>

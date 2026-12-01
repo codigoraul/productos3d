@@ -1,0 +1,546 @@
+---
+/**
+ * Landing SEO: artículos religiosos impresos en 3D (todas las religiones).
+ * Textos en src/data/religiosos.ts; productos desde WooCommerce (categoría articulos-religiosos).
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import ProductCard from '@/components/ProductCard.astro';
+import { SITE, whatsappLink } from '@/config';
+import { getProducts } from '@/lib/catalog';
+import { formatCLP } from '@/lib/format';
+import { RELIGIOSOS as R, faiths, occasions, faqs } from '@/data/religiosos';
+
+const all = await getProducts();
+const products = all.filter((p) => p.categories.includes(R.category));
+const minPrice = products.length ? Math.min(...products.map((p) => p.price)) : 0;
+
+const waBase = 'Hola, vengo de la página de artículos religiosos. ';
+const wa = (msg = 'Quiero hacer un pedido.') => whatsappLink(waBase + msg);
+const url = (path: string) => new URL(path + '/', SITE.url).href;
+
+const title = 'Artículos religiosos en Chile | Imágenes, santos y recuerdos impresos en 3D';
+const description =
+  'Artículos religiosos impresos en 3D en Chile: vírgenes, santos, cruces, artículos SUD, Buda y recuerdos de bautizo y Primera Comunión. Pídelos por WhatsApp.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Artículos religiosos impresos en 3D',
+    description,
+    url: url(R.path),
+    inLanguage: 'es-CL',
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: products.length,
+      itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: url(`/productos/${p.slug}`), name: p.name })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Artículos religiosos', item: url(R.path) },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })),
+  },
+];
+---
+
+<BaseLayout title={title} description={description} image={R.heroImage} suffix={false} jsonLd={jsonLd}>
+  <section class="rl-hero" style={`--c:${R.accent}`}>
+    <img class="rl-hero-bg" src={R.heroImage} alt="Imagen de la Virgen María, cruz y rosario impresos en 3D" width="1920" height="1080" loading="eager" fetchpriority="high" />
+    <div class="container rl-hero-inner">
+      <nav class="rl-crumbs" aria-label="Migas de pan">
+        <a href="/">Inicio</a> <span>/</span> <span aria-current="page">Artículos religiosos</span>
+      </nav>
+      <p class="eyebrow">Artículos religiosos · Hechos en Chile</p>
+      <h1>Artículos religiosos impresos en 3D</h1>
+      <p class="rl-lead">
+        Imágenes de vírgenes y santos, cruces, símbolos de distintas religiones y recuerdos para bautizos, Primera Comunión y matrimonios. Impresos con
+        cuidado en nuestro taller de Temuco y enviados a todo Chile.
+      </p>
+      <div class="rl-ctas">
+        <a href="#catalogo" class="btn btn-primary btn-lg"><Icon name="eye" /> Ver productos</a>
+        <a href={wa()} target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg"><Icon name="whatsapp" /> Pedir por WhatsApp</a>
+      </div>
+      <ul class="rl-trust">
+        {minPrice > 0 && <li><Icon name="star" size={18} /> Desde {formatCLP(minPrice)}</li>}
+        <li><Icon name="users" size={18} /> Pedidos por cantidad</li>
+        <li><Icon name="clock" size={18} /> 4 a 10 días hábiles</li>
+        <li><Icon name="truck" size={18} /> Envío a todo Chile</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="catalogo">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Catálogo</p>
+        <h2>Imágenes, cruces y artículos religiosos disponibles</h2>
+        <p>Toca un producto para ver fotos, tamaño y colores, o pídelo directo por WhatsApp.</p>
+      </div>
+      {
+        products.length > 0 ? (
+          <div class="rl-grid">
+            {products.map((p) => (
+              <ProductCard product={p} />
+            ))}
+          </div>
+        ) : (
+          <div class="rl-empty card">
+            <Icon name="sparkles" size={28} />
+            <p>
+              Estamos sumando las primeras piezas a la tienda. Mientras tanto, cuéntanos qué imagen, santo o recuerdo buscas y te cotizamos.
+            </p>
+            <a href={wa('¿Qué artículos religiosos tienen disponibles?')} target="_blank" rel="noopener" class="btn btn-whatsapp"><Icon name="whatsapp" /> Consultar por WhatsApp</a>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section bg-soft">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Para cada fe</p>
+        <h2>¿Qué imagen o símbolo buscas?</h2>
+        <p>Toca una pieza y consúltanos por WhatsApp si podemos imprimirla, en qué tamaño y color.</p>
+      </div>
+      <div class="rl-faiths">
+        {
+          faiths.map((f) => (
+            <div class="card rl-faith" style={`--fc:${f.color}`}>
+              <h3>{f.name}</h3>
+              <div class="rl-chips">
+                {f.items.map((it) => (
+                  <a href={wa(`¿Pueden imprimir: ${it}?`)} target="_blank" rel="noopener" class="chip">
+                    <Icon name="whatsapp" size={15} /> {it}
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Recuerdos y ocasiones</p>
+        <h2>Recuerdos religiosos personalizados</h2>
+        <p>Con el nombre y la fecha, por docena o en mayor cantidad. Te enviamos el diseño para aprobar antes de imprimir.</p>
+      </div>
+      <div class="rl-uses">
+        {
+          occasions.map((u) => (
+            <div class="card rl-use">
+              <span class="rl-ico"><Icon name={u.icon} size={22} /></span>
+              <h3>{u.title}</h3>
+              <p>{u.text}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p class="rl-center">
+        <a href={wa('Quiero cotizar recuerdos religiosos personalizados (cantidad y fecha del evento):')} target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg"><Icon name="whatsapp" /> Cotizar recuerdos</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section bg-soft">
+    <div class="container rl-intro">
+      <h2>Artículos religiosos hechos en Chile, a pedido</h2>
+      <p>
+        Una imagen de la Virgen del Carmen en el altar de la casa, una cruz en la entrada, un Buda en el rincón de meditación o un recuerdo para los invitados
+        de un bautizo: los artículos religiosos acompañan momentos importantes, y merecen hacerse con cuidado. Por eso imprimimos cada pieza a pedido en
+        nuestro taller de Temuco.
+      </p>
+      <p>
+        La impresión 3D nos permite hacer imágenes con buen nivel de detalle (pliegues del manto, rostro, manos) y también personalizar: agregar un nombre,
+        una fecha o un versículo en relieve. Las piezas se imprimen en PLA, un material liviano y firme, en colores que no se descascaran porque no van
+        pintados.
+      </p>
+      <p>
+        Trabajamos para todas las religiones: imágenes católicas de vírgenes y santos, incluidos los santos chilenos como San Alberto Hurtado y Santa Teresa
+        de Los Andes; cruces y placas con versículos para iglesias cristianas y evangélicas; el Christus, el ángel Moroni y templos en miniatura para miembros de la Iglesia SUD; figuras de Buda, Ganesha y
+        flores de loto.
+      </p>
+      <p>
+        También atendemos pedidos por cantidad para parroquias, colegios, grupos de catequesis y comunidades: recuerdos de Primera Comunión, Confirmación,
+        retiros y fiestas patronales, con el mismo diseño para todos o personalizados con cada nombre.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Cómo pedir</p>
+        <h2>Tu pedido en 3 pasos</h2>
+      </div>
+      <ol class="rl-steps">
+        <li><strong>Elige la pieza</strong><span>Del catálogo o cuéntanos la imagen, santo o recuerdo que buscas.</span></li>
+        <li><strong>Escríbenos por WhatsApp</strong><span>Te confirmamos precio, tamaño, colores, personalización, plazo y envío.</span></li>
+        <li><strong>La imprimimos y la enviamos</strong><span>En 4 a 10 días hábiles queda lista y la despachamos a tu ciudad.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section bg-soft" id="faq">
+    <div class="container rl-faq">
+      <div class="section-head">
+        <p class="eyebrow">Preguntas frecuentes</p>
+        <h2>Lo que más nos preguntan</h2>
+      </div>
+      {
+        faqs.map((x) => (
+          <details>
+            <summary>{x.q}<Icon name="chevron-down" size={18} /></summary>
+            <p>{x.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="rl-cta">
+        <div>
+          <h2>¿Qué imagen o recuerdo necesitas?</h2>
+          <p>Escríbenos por WhatsApp y te respondemos con precio, tamaño y plazo.</p>
+        </div>
+        <a href={wa()} target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg"><Icon name="whatsapp" /> Escribir por WhatsApp</a>
+      </div>
+      <nav class="rl-related" aria-label="Otras colecciones">
+        <span>Mira también:</span>
+        <a href={`/categorias/navidad`} class="chip">Navidad y pesebres</a>
+        <a href="/categorias/personalizados" class="chip">Personalizados</a>
+        <a href="/productos" class="chip">Todos los productos</a>
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ---------- Hero ---------- */
+  .rl-hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    color: #fff;
+    padding: 64px 0 84px;
+    min-height: 520px;
+    display: flex;
+    align-items: center;
+    background: #1d1a2e;
+  }
+  .rl-hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% center;
+  }
+  .rl-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgba(20, 18, 38, 0.94) 0%, rgba(20, 18, 38, 0.82) 38%, rgba(20, 18, 38, 0.2) 62%, rgba(20, 18, 38, 0) 75%),
+      linear-gradient(0deg, rgba(20, 18, 38, 0.45), rgba(20, 18, 38, 0) 40%);
+  }
+  .rl-hero-inner {
+    max-width: var(--container);
+  }
+  .rl-hero-inner > * {
+    max-width: 560px;
+  }
+  .rl-crumbs {
+    font-size: 0.875rem;
+    margin-bottom: 18px;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .rl-crumbs a {
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .rl-crumbs [aria-current] {
+    color: #fff;
+  }
+  .rl-hero :global(.eyebrow) {
+    color: #f3d38b;
+  }
+  .rl-hero h1 {
+    color: #fff;
+    font-size: clamp(2rem, 4.4vw, 3.25rem);
+    line-height: 1.08;
+    margin: 8px 0 16px;
+  }
+  .rl-lead {
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  .rl-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 26px 0 22px;
+  }
+  .rl-trust {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .rl-trust li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rl-trust :global(svg) {
+    color: #f3d38b;
+  }
+
+  /* ---------- Catálogo ---------- */
+  .rl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 22px;
+  }
+  .rl-empty {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 32px;
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    color: var(--ink-2);
+  }
+  .rl-empty > :global(svg) {
+    color: var(--c, #b8862b);
+  }
+
+  /* ---------- Por fe ---------- */
+  .rl-faiths {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+    .rl-faith:first-child {
+    grid-column: 1 / -1;
+  }
+  .rl-faith {
+    padding: 22px;
+    border-top: 4px solid var(--fc);
+  }
+  .rl-faith h3 {
+    margin: 0 0 14px;
+    color: var(--fc);
+    font-size: 1.15rem;
+  }
+  .rl-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .rl-chips .chip {
+    font-size: 0.875rem;
+  }
+
+  /* ---------- Ocasiones ---------- */
+  .rl-uses {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .rl-use {
+    padding: 24px;
+  }
+  .rl-use h3 {
+    margin: 14px 0 6px;
+    font-size: 1.1rem;
+  }
+  .rl-use p {
+    margin: 0;
+    color: var(--muted);
+  }
+  .rl-ico {
+    display: inline-grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    color: #9a6d17;
+    background: #fbf1dc;
+  }
+  .rl-center {
+    text-align: center;
+    margin-top: 30px;
+  }
+
+  /* ---------- Texto SEO ---------- */
+  .rl-intro {
+    max-width: 820px;
+  }
+  .rl-intro h2 {
+    margin-bottom: 18px;
+  }
+  .rl-intro p {
+    color: var(--ink-2);
+    line-height: 1.75;
+  }
+
+  /* ---------- Pasos ---------- */
+  .rl-steps {
+    list-style: none;
+    counter-reset: s;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+  .rl-steps li {
+    counter-increment: s;
+    position: relative;
+    padding: 26px 22px 22px 74px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: #fff;
+  }
+  .rl-steps li::before {
+    content: counter(s);
+    position: absolute;
+    left: 22px;
+    top: 24px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: #fff;
+    background: #b8862b;
+  }
+  .rl-steps strong {
+    display: block;
+    margin-bottom: 4px;
+  }
+  .rl-steps span {
+    color: var(--muted);
+  }
+
+  /* ---------- FAQ ---------- */
+  .rl-faq {
+    max-width: 820px;
+  }
+  .rl-faq details {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+  }
+  .rl-faq summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    font-weight: 700;
+  }
+  .rl-faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .rl-faq summary :global(svg) {
+    flex-shrink: 0;
+    transition: transform 0.25s var(--ease);
+  }
+  .rl-faq details[open] summary :global(svg) {
+    transform: rotate(180deg);
+  }
+  .rl-faq details p {
+    margin: 0;
+    padding: 0 20px 18px;
+    color: var(--ink-2);
+    line-height: 1.7;
+  }
+
+  /* ---------- CTA ---------- */
+  .rl-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 36px;
+    border-radius: var(--radius-lg);
+    color: #fff;
+    background: radial-gradient(circle at 85% 30%, #b8862b88 0%, transparent 45%), linear-gradient(135deg, #1d1a2e 0%, #2e2850 100%);
+  }
+  .rl-cta h2 {
+    color: #fff;
+    margin: 0 0 6px;
+  }
+  .rl-cta p {
+    margin: 0;
+    opacity: 0.85;
+  }
+  .rl-related {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 26px;
+  }
+  .rl-related span {
+    font-weight: 700;
+    margin-right: 4px;
+  }
+
+  @media (max-width: 720px) {
+    .rl-hero {
+      padding: 40px 0 56px;
+      min-height: 0;
+    }
+    .rl-hero::before {
+      background: linear-gradient(180deg, rgba(20, 18, 38, 0.6) 0%, rgba(20, 18, 38, 0.88) 60%);
+    }
+    .rl-cta {
+      padding: 26px;
+    }
+  }
+  @media (max-width: 960px) {
+    .rl-faiths {
+      grid-template-columns: 1fr;
+    }
+    .rl-uses {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .rl-uses {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

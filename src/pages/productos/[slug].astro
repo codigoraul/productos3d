@@ -8,6 +8,7 @@ import { SITE, whatsappLink } from '@/config';
 import { getCategories, getProduct, getProducts, getRelatedProducts } from '@/lib/catalog';
 import { getProductSeo } from '@/lib/seo';
 import { fandomForProduct } from '@/data/fandoms';
+import { RELIGIOSOS } from '@/data/religiosos';
 
 export async function getStaticPaths() {
   const products = await getProducts();
@@ -27,6 +28,7 @@ const seoDescription = seo?.description ?? p.shortDescription;
 const seoImage = seo?.ogImage ?? p.images[0]?.src;
 const onSale = p.regularPrice && p.regularPrice > p.price;
 const fandom = fandomForProduct(p);
+const religioso = p.categories.includes(RELIGIOSOS.category);
 // Productos corporativos: el precio base es el del tramo más alto en cantidad.
 const fromPrice = p.categories.includes('merchandising-corporativo');
 // Aclaración bajo el precio: de qué cantidad es el precio mostrado.
@@ -86,6 +88,13 @@ const jsonLd = {
           </div>
           <h1>{p.name}</h1>
           <p class="pd-short">{p.shortDescription}</p>
+          {
+            religioso && (
+              <p style="margin:-6px 0 16px;font-weight:600;">
+                <a href={RELIGIOSOS.path}>Ver todos los artículos religiosos →</a>
+              </p>
+            )
+          }
           {
             fandom && (
               <p style="margin:-6px 0 16px;font-weight:600;">

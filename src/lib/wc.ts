@@ -129,7 +129,7 @@ export function mapCategory(c: WcCategory): Category {
     description: stripHtml(c.description) || design?.description || '',
     accent: design?.accent ?? '#1565D8',
     icon: design?.icon ?? 'cube',
-    image: c.image?.src,
+    image: c.image?.src ?? design?.image,
   };
 }
 
